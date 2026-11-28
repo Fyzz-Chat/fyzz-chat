@@ -1,3 +1,11 @@
+## [0.60.2](https://github.com/Fyzz-Chat/fyzz-chat/compare/v0.60.1...v0.60.2) (2026-11-28)
+
+
+### Bug Fixes
+
+* **logger:** keep error message and stack in console logs ([38775d2](https://github.com/Fyzz-Chat/fyzz-chat/commit/38775d263bd5d2bea058cfe21c02d82c640259af))
+* **proxy:** fall back to default locale for wildcard Accept-Language ([27345e8](https://github.com/Fyzz-Chat/fyzz-chat/commit/27345e8528688779fcb69671a2dcea12cdbbc070))
+
 ## [0.60.1](https://github.com/Fyzz-Chat/fyzz-chat/compare/v0.60.0...v0.60.1) (2026-11-16)
 
 
