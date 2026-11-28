@@ -8,7 +8,7 @@ async function ping() {
     const deploymentId = await getOrCreateDeploymentId();
     if (!deploymentId) return;
 
-    const { getVersion } = await import("@/lib/backend/utils");
+    const { getVersion } = await import("@/lib/backend/version");
     const version = getVersion();
 
     await fetch(TELEMETRY_URL, {

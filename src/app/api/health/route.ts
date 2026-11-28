@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getVersion } from "@/lib/backend/utils";
+import { getVersion } from "@/lib/backend/version";
 import { logger } from "@/lib/logger";
 import prisma from "@/lib/prisma/prisma";
 

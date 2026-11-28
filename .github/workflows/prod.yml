@@ -182,7 +182,48 @@ jobs:
           fi
           echo "tags=$TAGS" >> "$GITHUB_OUTPUT"
 
+      # The image takes no build args, so the stage pipeline already built this exact
+      # commit. semantic-release only bumps package.json and CHANGELOG.md after it, so
+      # the stage image is reused with APP_VERSION set on top instead of rebuilt.
+      # A failed lookup of any kind falls through to a full build.
+      - name: Look for the stage image built from this commit
+        id: stage_image
+        run: |
+          IMAGE="${{ env.REGISTRY }}/fyzz-chat/fyzz-chat:sha-$GITHUB_SHA"
+          if docker buildx imagetools inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Reusing $IMAGE"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "No stage image for $GITHUB_SHA; building from scratch"
+          fi
+
+      - name: Write the version layer for the stage image
+        if: steps.stage_image.outputs.exists == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/version-layer"
+          printf '%s\n' \
+            'ARG BASE_IMAGE' \
+            'FROM ${BASE_IMAGE}' \
+            'ARG APP_VERSION' \
+            'ENV APP_VERSION=${APP_VERSION}' \
+            > "$RUNNER_TEMP/version-layer/Dockerfile"
+
+      - name: Push the stage image with the released version
+        if: steps.stage_image.outputs.exists == 'true'
+        # 2026-11-28: pinned to the v7.4.0 commit for Sonar; https://github.com/docker/build-push-action/releases/tag/v7.4.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ runner.temp }}/version-layer
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.tags.outputs.tags }}
+          build-args: |
+            BASE_IMAGE=${{ env.REGISTRY }}/fyzz-chat/fyzz-chat:sha-${{ github.sha }}
+            APP_VERSION=${{ needs.release.outputs.version_tag }}
+
       - name: Build and push Docker image
+        if: steps.stage_image.outputs.exists != 'true'
         uses: docker/build-push-action@v7
         with:
           context: .
