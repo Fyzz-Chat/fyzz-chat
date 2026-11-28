@@ -1,3 +1,10 @@
+# [0.61.0](https://github.com/Fyzz-Chat/fyzz-chat/compare/v0.60.2...v0.61.0) (2026-11-28)
+
+
+### Features
+
+* **version:** read APP_VERSION before package.json ([8fe5f20](https://github.com/Fyzz-Chat/fyzz-chat/commit/8fe5f20c96a9683f207140ed285671970bd6dee2))
+
 ## [0.60.2](https://github.com/Fyzz-Chat/fyzz-chat/compare/v0.60.1...v0.60.2) (2026-11-28)
 
 
