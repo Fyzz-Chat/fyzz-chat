@@ -42,6 +42,9 @@ if (conf.logDrainUrl) {
 
 export const logger = winston.createLogger({
   level: conf.logLevel,
-  format: winston.format.json(),
+  format: winston.format.combine(
+    winston.format.errors({ stack: true }),
+    winston.format.json()
+  ),
   transports: transports,
 });
