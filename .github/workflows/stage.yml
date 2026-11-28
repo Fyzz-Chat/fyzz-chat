@@ -73,7 +73,10 @@ jobs:
           file: Dockerfile
           platforms: linux/amd64
           push: true
-          tags: ${{ env.REGISTRY }}/fyzz-chat/fyzz-chat:test
+          # 2026-11-28: sha-<commit> lets the prod pipeline reuse this image instead of rebuilding it
+          tags: |
+            ${{ env.REGISTRY }}/fyzz-chat/fyzz-chat:test
+            ${{ env.REGISTRY }}/fyzz-chat/fyzz-chat:sha-${{ github.sha }}
           # Scoped per branch and per target: a cache shared across them would
           # hand one build another's layers.
           cache-from: type=registry,ref=${{ env.REGISTRY }}/fyzz-chat/fyzz-chat:buildcache-test
