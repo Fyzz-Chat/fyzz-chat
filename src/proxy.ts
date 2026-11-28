@@ -15,7 +15,9 @@ function getLocale(request: NextRequest) {
 
   const languages = new Negotiator({
     headers: { "accept-language": acceptLanguage },
-  }).languages();
+  })
+    .languages()
+    .filter((language) => language !== "*");
   return match(languages, locales, defaultLocale);
 }
 
