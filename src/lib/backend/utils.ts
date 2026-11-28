@@ -1,7 +1,5 @@
 import "server-only";
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 import { v4 as uuidv4 } from "uuid";
 import { getModelPublic } from "@/lib/backend/providers";
@@ -44,17 +42,6 @@ export function isUniqueConstraintViolation(error: unknown) {
     "code" in error &&
     (error as { code?: string }).code === "P2002"
   );
-}
-
-export function getVersion() {
-  try {
-    const packageJson = JSON.parse(
-      readFileSync(join(process.cwd(), "package.json"), "utf8")
-    );
-    return packageJson.version as string;
-  } catch {
-    return "unknown";
-  }
 }
 
 export function streamSentence(

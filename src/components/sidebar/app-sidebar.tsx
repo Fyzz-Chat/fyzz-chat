@@ -14,7 +14,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { getVersion } from "@/lib/backend/utils";
+import { getVersion } from "@/lib/backend/version";
 import type { SessionUser } from "@/lib/dao/users";
 
 export function AppSidebar({
