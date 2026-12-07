@@ -89,5 +89,6 @@ jobs:
     steps:
       - name: Deploy to Coolify
         if: vars.COOLIFY_WEBHOOK != ''
+        # 2026-12-07: --fail so a rejected deploy (e.g. "No resources found") fails the job instead of passing silently
         run: |
-          curl --request POST '${{ vars.COOLIFY_WEBHOOK }}' --header 'Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}'
+          curl --fail-with-body --request POST '${{ vars.COOLIFY_WEBHOOK }}' --header 'Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}'
