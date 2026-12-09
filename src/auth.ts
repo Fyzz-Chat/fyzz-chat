@@ -3,6 +3,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { lastLoginMethod } from "better-auth/plugins";
 import { after } from "next/server";
+import { recordAcquisition } from "@/lib/auth/record-acquisition";
 import { sendResetPasswordEmail } from "@/lib/aws/ses";
 import conf from "@/lib/config";
 import { logger } from "@/lib/logger";
@@ -110,6 +111,9 @@ export const auth = betterAuth({
               ...user,
             },
           };
+        },
+        after: async (user) => {
+          await recordAcquisition(user.id);
         },
       },
     },

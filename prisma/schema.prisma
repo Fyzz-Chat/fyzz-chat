@@ -39,6 +39,11 @@ model User {
   onboardingCompletedAt DateTime?      @map("onboarding_completed_at")
   onboardingSkippedAt   DateTime?      @map("onboarding_skipped_at")
   onboardingDraft       Json?          @map("onboarding_draft")
+  utmSource             String?        @map("utm_source")
+  utmMedium             String?        @map("utm_medium")
+  utmCampaign           String?        @map("utm_campaign")
+  referrer              String?
+  landingPath           String?        @map("landing_path")
   conversations         Conversation[]
   projects              Project[]
   memories              Memory[]

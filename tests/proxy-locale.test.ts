@@ -17,6 +17,24 @@ async function localeCookieFor(acceptLanguage: string) {
   return response.cookies.get("locale")?.value;
 }
 
+describe("proxy first-touch cookie", () => {
+  function tagged(cookie?: string) {
+    return new NextRequest("http://localhost/?utm_source=x", {
+      headers: cookie ? { cookie } : {},
+    });
+  }
+
+  it("sets the source cookie even when the locale cookie already exists", async () => {
+    const response = await proxy(tagged("locale=en"));
+    expect(response.cookies.get("fz_src")?.value).toContain("utm_source=x");
+  });
+
+  it("never overwrites an earlier source", async () => {
+    const response = await proxy(tagged("locale=en; fz_src=utm_source%3Dfirst"));
+    expect(response.cookies.get("fz_src")).toBeUndefined();
+  });
+});
+
 describe("proxy locale negotiation", () => {
   it("falls back to the default locale for a wildcard Accept-Language", async () => {
     expect(await localeCookieFor("*")).toBe("en");
