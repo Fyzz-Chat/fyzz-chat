@@ -14,6 +14,7 @@ import {
 } from "@/components/ai-elements/conversation";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import { ChatLayoutWrapper } from "@/components/chat/chat-layout-wrapper";
+import { ChatMessagesSkeleton } from "@/components/chat/chat-messages-skeleton";
 import MessageItem from "@/components/chat/message-item";
 import { Button } from "@/components/ui/button";
 import { cancelDeepResearch, startDeepResearch } from "@/lib/actions/research";
@@ -95,6 +96,7 @@ export default function ChatMessageList({ id }: Readonly<{ id: string }>) {
   const hasMorePersistedMessages = Boolean(persistedMessagesData.data?.hasMore);
   const trimPersistedMessages = useOptimisticallyTrimMessagesUpToAnchor(id);
 
+  const showMessagesSkeleton = persistedMessagesData.isPending && !isNewConversation;
   const isLoadingOlderMessages =
     persistedMessagesData.isFetching && !persistedMessagesData.isPending;
   const hasSentInitial = useRef(false);
@@ -624,7 +626,9 @@ export default function ChatMessageList({ id }: Readonly<{ id: string }>) {
                 </Button>
               </div>
             ) : null}
-            {persistedMessages.length === 0 && streamingMessages.length === 0 ? null : (
+            {persistedMessages.length === 0 && streamingMessages.length === 0 ? (
+              showMessagesSkeleton && <ChatMessagesSkeleton />
+            ) : (
               <Fragment>
                 {existingMessagesList}
                 {streamingMessagesList}
