@@ -44,6 +44,7 @@
         "embla-carousel-react": "8.6.0",
         "hast": "1.0.0",
         "idb-keyval": "6.2.4",
+        "katex": "0.16.37",
         "lucide-react": "1.17.0",
         "nanoid": "5.1.11",
         "negotiator": "1.0.0",
