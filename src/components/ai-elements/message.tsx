@@ -1,7 +1,5 @@
 "use client";
 
-import { code } from "@streamdown/code";
-import { math } from "@streamdown/math";
 import type { FileUIPart, SourceUrlUIPart, UIMessage } from "ai";
 import {
   ChevronLeftIcon,
@@ -25,8 +23,8 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import rehypeCitations from "@/lib/utils/rehype-citations";
-import "katex/dist/katex.min.css";
 import "streamdown/styles.css";
+import { lazyCode, useMathPlugin } from "@/lib/markdown/plugins";
 
 export type MessageProps = HTMLAttributes<HTMLDivElement> & {
   from: UIMessage["role"];
@@ -312,8 +310,10 @@ export const MessageResponse = memo(
       };
     }, [sources]);
 
+    const math = useMathPlugin(props.children);
+
     const streamdownProps = {
-      plugins: { math, code },
+      plugins: { math, code: lazyCode },
       className: cn(className),
       ...props,
       ...(citationComponents &&
