@@ -21,8 +21,8 @@ import { cancelDeepResearch, startDeepResearch } from "@/lib/actions/research";
 import { useChatInput } from "@/lib/contexts/chat-input-context";
 import { useChatLayout } from "@/lib/contexts/chat-layout-context";
 import { useInitialMessage } from "@/lib/contexts/initial-message-context";
+import { CHAT_SCROLLER_CLASS, MESSAGES_DEFAULT_LIMIT } from "@/lib/messages-window";
 import {
-  MESSAGES_DEFAULT_LIMIT,
   useAddMessage,
   useConversation,
   useCreateConversationOptimistic,
@@ -629,7 +629,10 @@ export default function ChatMessageList({ id }: Readonly<{ id: string }>) {
             layout === "compact" ? "max-w-2xl" : "max-w-5xl"
           )}
         />
-        <ConversationContent className="p-0">
+        <ConversationContent
+          className="p-0"
+          scrollClassName={cn(CHAT_SCROLLER_CLASS, "overflow-y-auto")}
+        >
           <ChatLayoutWrapper className="p-4 md:p-8">
             {persistedMessages.length > 0 && hasMorePersistedMessages ? (
               <div className="mb-4 flex justify-center">
