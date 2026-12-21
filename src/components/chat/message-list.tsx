@@ -4,7 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport } from "ai";
 import { useRouter } from "next/navigation";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 import {
@@ -37,6 +37,11 @@ import { useUploadStore } from "@/stores/upload-store";
 import type { CustomUIMessage } from "@/types/chat";
 
 const MESSAGE_WINDOW_SIZE = MESSAGES_DEFAULT_LIMIT;
+const PENDING_ASSISTANT: CustomUIMessage = {
+  id: "pending-assistant",
+  role: "assistant",
+  parts: [],
+};
 
 export default function ChatMessageList({ id }: Readonly<{ id: string }>) {
   const router = useRouter();
@@ -100,6 +105,9 @@ export default function ChatMessageList({ id }: Readonly<{ id: string }>) {
   const isLoadingOlderMessages =
     persistedMessagesData.isFetching && !persistedMessagesData.isPending;
   const hasSentInitial = useRef(false);
+  // useChat reports "ready" before onFinish has written the message to the cache;
+  // until that write lands, the finished message is not an orphan.
+  const persistingIds = useRef(new Set<string>());
   const nextMessageId = useRef<string>(uuidv4());
 
   const transport = useMemo(
@@ -121,7 +129,12 @@ export default function ChatMessageList({ id }: Readonly<{ id: string }>) {
       generateId: () => nextMessageId.current,
       messages: persistedMessages,
       onFinish: async ({ message }: { message: CustomUIMessage }) => {
-        await addMessage.mutateAsync({ message });
+        persistingIds.current.add(message.id);
+        try {
+          await addMessage.mutateAsync({ message });
+        } finally {
+          persistingIds.current.delete(message.id);
+        }
       },
       onError: (error) => {
         const fallback = "Something went wrong. Please try again.";
@@ -175,7 +188,9 @@ export default function ChatMessageList({ id }: Readonly<{ id: string }>) {
     const chatIds = new Set(messages.map((m) => m.id));
 
     const missingPersisted = persistedMessages.some((m) => !chatIds.has(m.id));
-    const hasOrphanedMessages = messages.some((m) => !persistedIds.has(m.id));
+    const hasOrphanedMessages = messages.some(
+      (m) => !persistedIds.has(m.id) && !persistingIds.current.has(m.id)
+    );
 
     if (!missingPersisted && !hasOrphanedMessages) return;
 
@@ -475,8 +490,12 @@ export default function ChatMessageList({ id }: Readonly<{ id: string }>) {
       return null;
     }
 
-    return messages.findLast((message) => message.role === "assistant")?.id ?? null;
+    const last = messages.at(-1);
+
+    return last?.role === "assistant" ? last.id : null;
   }, [messages, status]);
+
+  const isAwaitingFirstChunk = status === "submitted" && messages.at(-1)?.role === "user";
 
   const loadOlderMessages = useCallback(() => {
     if (!hasMorePersistedMessages || isLoadingOlderMessages) {
@@ -626,14 +645,22 @@ export default function ChatMessageList({ id }: Readonly<{ id: string }>) {
                 </Button>
               </div>
             ) : null}
-            {persistedMessages.length === 0 && streamingMessages.length === 0 ? (
-              showMessagesSkeleton && <ChatMessagesSkeleton />
-            ) : (
-              <Fragment>
-                {existingMessagesList}
-                {streamingMessagesList}
-              </Fragment>
-            )}
+            {persistedMessages.length === 0 && streamingMessages.length === 0
+              ? showMessagesSkeleton && <ChatMessagesSkeleton />
+              : // One array, so a finished message keeps its node when it moves from
+                // the streaming part to the persisted part.
+                [
+                  ...existingMessagesList,
+                  ...streamingMessagesList,
+                  isAwaitingFirstChunk && (
+                    <MessageItem
+                      key={PENDING_ASSISTANT.id}
+                      conversationId={id}
+                      message={PENDING_ASSISTANT}
+                      isStreaming
+                    />
+                  ),
+                ]}
           </ChatLayoutWrapper>
         </ConversationContent>
         <ConversationScrollButton />

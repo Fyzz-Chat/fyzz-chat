@@ -55,6 +55,20 @@ function TypingIndicator() {
   );
 }
 
+const NO_SOURCES: SourceUrlUIPart[] = [];
+
+// Parts change on every streamed chunk; sources only change when one is added,
+// so text parts keep their memoized render while the stream runs.
+function useSourceUrls(parts: CustomUIMessage["parts"]): SourceUrlUIPart[] {
+  const sources = parts.filter(
+    (part): part is SourceUrlUIPart => part.type === "source-url"
+  );
+  const key = sources.map((source) => source.url).join("\n");
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: recomputed only when the source URLs change
+  return useMemo(() => (sources.length === 0 ? NO_SOURCES : sources), [key]);
+}
+
 function MessageItem({
   message,
   conversationId,
@@ -70,9 +84,7 @@ function MessageItem({
 }>) {
   const model = useModelStore((state) => state.getModel(message.metadata?.model));
   const upload = useUploadStore((state) => state.uploads[message.id]);
-  const renderCount = useRef(0);
   const editTextareaRef = useRef<HTMLTextAreaElement>(null);
-  renderCount.current += 1;
 
   const [isEditing, setIsEditing] = useState(false);
   const [editedContent, setEditedContent] = useState("");
@@ -90,11 +102,7 @@ function MessageItem({
   const attachments: FileUIPart[] = useMemo(() => {
     return message.parts.filter((part): part is FileUIPart => part.type === "file");
   }, [message.parts]);
-  const sourceUrls: SourceUrlUIPart[] = useMemo(() => {
-    return message.parts.filter(
-      (part): part is SourceUrlUIPart => part.type === "source-url"
-    );
-  }, [message.parts]);
+  const sourceUrls = useSourceUrls(message.parts);
 
   const textContent = useMemo(() => {
     const textPart = message.parts.find((part) => part.type === "text");
