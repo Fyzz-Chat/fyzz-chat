@@ -4,7 +4,6 @@ import { Fraunces, Inter, Schibsted_Grotesk } from "next/font/google";
 import Script from "next/script";
 import type React from "react";
 import { Providers } from "@/components/providers";
-import SnowfallCanvas from "@/components/snowfall-canvas";
 import { Toaster } from "@/components/ui/sonner";
 import conf from "@/lib/config";
 import {
@@ -88,7 +87,6 @@ export default function RootLayout({
         <Providers>
           {children}
           <Toaster position="top-right" />
-          <SnowfallCanvas />
         </Providers>
         {process.env.NODE_ENV === "development" && process.env.REACT_SCAN === "true" && (
           <Script
