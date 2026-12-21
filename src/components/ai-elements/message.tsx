@@ -328,7 +328,10 @@ export const MessageResponse = memo(
     return <Streamdown {...streamdownProps} />;
   },
   (prevProps, nextProps) =>
-    prevProps.children === nextProps.children && prevProps.sources === nextProps.sources
+    prevProps.children === nextProps.children &&
+    prevProps.sources === nextProps.sources &&
+    prevProps.mode === nextProps.mode &&
+    prevProps.isAnimating === nextProps.isAnimating
 );
 
 MessageResponse.displayName = "MessageResponse";
