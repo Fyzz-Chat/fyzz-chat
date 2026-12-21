@@ -1,45 +1,40 @@
 import { useEffect, useState } from "react";
 import type { CodeHighlighterPlugin, MathPlugin } from "streamdown";
+import { cachedLoader } from "@/lib/utils/cached-loader";
 
 type CodePlugin = CodeHighlighterPlugin;
 
-let codePlugin: CodePlugin | null = null;
-let codePluginLoading: Promise<CodePlugin> | null = null;
-
-function loadCodePlugin(): Promise<CodePlugin> {
-  codePluginLoading ??= import("@streamdown/code").then((module) => {
-    codePlugin = module.code;
-    return module.code;
-  });
-  return codePluginLoading;
+function reportLoadFailure(what: string) {
+  return (error: unknown) => console.error(`Failed to load ${what}:`, error);
 }
+
+const codePlugin = cachedLoader<CodePlugin>(() =>
+  import("@streamdown/code").then((module) => module.code)
+);
 
 export const lazyCode: CodePlugin = {
   name: "shiki",
   type: "code-highlighter",
   getThemes: () => ["github-light", "github-dark"],
-  getSupportedLanguages: () => codePlugin?.getSupportedLanguages() ?? [],
-  supportsLanguage: (language) => codePlugin?.supportsLanguage(language) ?? true,
+  getSupportedLanguages: () => codePlugin.get()?.getSupportedLanguages() ?? [],
+  supportsLanguage: (language) => codePlugin.get()?.supportsLanguage(language) ?? true,
   highlight(options, callback) {
-    if (codePlugin) return codePlugin.highlight(options, callback);
-    loadCodePlugin().then((plugin) => {
-      const result = plugin.highlight(options, callback);
-      if (result) callback?.(result);
-    });
+    const loaded = codePlugin.get();
+    if (loaded) return loaded.highlight(options, callback);
+    codePlugin
+      .load()
+      .then((plugin) => {
+        const result = plugin.highlight(options, callback);
+        if (result) callback?.(result);
+      })
+      .catch(reportLoadFailure("code highlighting"));
     return null;
   },
 };
 
-let mathPlugin: MathPlugin | null = null;
-let mathPluginLoading: Promise<MathPlugin> | null = null;
-
-function loadMathPlugin(): Promise<MathPlugin> {
-  mathPluginLoading ??= import("./math-plugin").then((module) => {
-    mathPlugin = module.math;
-    return module.math;
-  });
-  return mathPluginLoading;
-}
+const mathPlugin = cachedLoader<MathPlugin>(() =>
+  import("./math-plugin").then((module) => module.math)
+);
 
 export function hasMath(markdown: unknown): boolean {
   return typeof markdown === "string" && markdown.includes("$$");
@@ -47,10 +42,11 @@ export function hasMath(markdown: unknown): boolean {
 
 export function useMathPlugin(markdown: unknown): MathPlugin | undefined {
   const needed = hasMath(markdown);
-  const [plugin, setPlugin] = useState(mathPlugin);
+  const [plugin, setPlugin] = useState(mathPlugin.get);
 
   useEffect(() => {
-    if (needed && !plugin) loadMathPlugin().then(setPlugin);
+    if (needed && !plugin)
+      mathPlugin.load().then(setPlugin).catch(reportLoadFailure("math rendering"));
   }, [needed, plugin]);
 
   return needed ? (plugin ?? undefined) : undefined;

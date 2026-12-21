@@ -8,6 +8,14 @@ const options: HighlightOptions = {
   themes: ["github-light", "github-dark"],
 };
 
+function highlightOnceLoaded(): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const immediate = lazyCode.highlight(options, resolve);
+    if (immediate) resolve(immediate);
+    setTimeout(() => reject(new Error("no highlight within 10s")), 10_000);
+  });
+}
+
 describe("lazy code highlighter", () => {
   it("loads shiki on first use and hands the tokens to the callback", async () => {
     const tokens = await new Promise<unknown>((resolve, reject) => {
@@ -18,7 +26,8 @@ describe("lazy code highlighter", () => {
     expect(tokens).toHaveProperty("tokens");
   });
 
-  it("returns cached tokens synchronously once loaded", () => {
+  it("returns cached tokens synchronously once loaded", async () => {
+    await highlightOnceLoaded();
     expect(lazyCode.highlight(options)).toHaveProperty("tokens");
   });
 });
