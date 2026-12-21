@@ -1,3 +1,24 @@
+# [0.62.0](https://github.com/Fyzz-Chat/fyzz-chat/compare/v0.61.0...v0.62.0) (2026-12-21)
+
+
+### Bug Fixes
+
+* **chat:** recover when the highlighting or math chunk fails to load ([81760b9](https://github.com/Fyzz-Chat/fyzz-chat/commit/81760b9358a0dc1701b99170d53ce609b1cd7fbd))
+* **db:** make funnel() callable and safe on an empty window ([08d9428](https://github.com/Fyzz-Chat/fyzz-chat/commit/08d9428e5feb02dbcf6820d1b33c54ec7143eb14))
+
+
+### Features
+
+* **auth:** record each user's first-touch signup source ([ef5bade](https://github.com/Fyzz-Chat/fyzz-chat/commit/ef5badea4d7c92f9df00a414278be484de6c7bde))
+* **db:** add a funnel() SQL function for signup activation ([451e7b1](https://github.com/Fyzz-Chat/fyzz-chat/commit/451e7b1b3dadce0cf38e0d9cf604b59efb077baa))
+* **db:** add a signup funnel function for operators ([4712760](https://github.com/Fyzz-Chat/fyzz-chat/commit/47127606995236385facd2f380e26cc52794f048))
+
+
+### Performance Improvements
+
+* **chat:** load code highlighting and math only when a message needs them ([dc82d28](https://github.com/Fyzz-Chat/fyzz-chat/commit/dc82d2821424e5546d7e285a02582f34f26a28ec))
+* **chat:** open conversations without React's 300 ms Suspense delay ([06c864b](https://github.com/Fyzz-Chat/fyzz-chat/commit/06c864ba42ef3f9b7caca46283b65265ba62b3f1))
+
 # [0.61.0](https://github.com/Fyzz-Chat/fyzz-chat/compare/v0.60.2...v0.61.0) (2026-11-28)
 
 
