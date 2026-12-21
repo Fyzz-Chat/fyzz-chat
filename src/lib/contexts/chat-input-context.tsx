@@ -21,6 +21,7 @@ interface ChatInputHandlers {
 }
 
 interface ChatInputContextType {
+  isLoggedIn: boolean;
   handlersRef: React.RefObject<ChatInputHandlers>;
   browseRef: React.RefObject<boolean>;
   reasoningEffortRef: React.RefObject<ReasoningEffort | undefined>;
@@ -44,7 +45,10 @@ const ChatInputStatusContext = createContext<ChatInputStatusContextType | undefi
   undefined
 );
 
-export function ChatInputProvider({ children }: Readonly<{ children: ReactNode }>) {
+export function ChatInputProvider({
+  children,
+  isLoggedIn,
+}: Readonly<{ children: ReactNode; isLoggedIn: boolean }>) {
   const handlersRef = useRef<ChatInputHandlers>({
     onSubmit: () => {
       // noop default
@@ -69,6 +73,7 @@ export function ChatInputProvider({ children }: Readonly<{ children: ReactNode }
 
   const stableValue = useMemo(
     () => ({
+      isLoggedIn,
       handlersRef,
       browseRef,
       reasoningEffortRef,
@@ -79,7 +84,7 @@ export function ChatInputProvider({ children }: Readonly<{ children: ReactNode }
       setDeepResearch,
       setHasPendingResearch,
     }),
-    [setHandlers, setDeepResearch]
+    [isLoggedIn, setHandlers, setDeepResearch]
   );
 
   const statusValue = useMemo(

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { Fraunces, Inter, Schibsted_Grotesk } from "next/font/google";
+import { Inter } from "next/font/google";
 import Script from "next/script";
 import type React from "react";
 import { Providers } from "@/components/providers";
@@ -18,21 +18,6 @@ import { cn } from "@/lib/utils";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
-});
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  axes: ["opsz"],
-  style: ["normal", "italic"],
-  variable: "--font-fraunces",
-  display: "swap",
-});
-
-const schibsted = Schibsted_Grotesk({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-schibsted",
-  display: "swap",
 });
 
 export const viewport: Viewport = {
@@ -79,9 +64,7 @@ export default function RootLayout({
       <body
         className={cn(
           "flex min-h-svh min-w-80 flex-col justify-center md:overscroll-none",
-          inter.variable,
-          fraunces.variable,
-          schibsted.variable
+          inter.variable
         )}
       >
         <Providers>
