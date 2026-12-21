@@ -1,7 +1,8 @@
 "use client";
 
+import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import { FyzzLogo } from "@/components/fyzz-logo";
@@ -21,6 +22,13 @@ export default function ChatLanding({ projectId }: Readonly<{ projectId?: string
   const setDefaultModel = useModelStore((state) => state.setDefaultModel);
   const userDefaultModelId = useModelStore((state) => state.userDefaultModelId);
   const { setHandlers, setStatus, browseRef } = useChatInput();
+  const [nextId] = useState(() => uuidv4());
+
+  // A full prefetch, so the first send doesn't wait on the server for the new route.
+  // Next 16 exports no public option for it; a hidden <Link prefetch> never fired.
+  useEffect(() => {
+    router.prefetch(`/chat/${nextId}`, { kind: PrefetchKind.FULL });
+  }, [router, nextId]);
 
   useEffect(() => {
     setDefaultModel(userDefaultModelId);
@@ -31,7 +39,7 @@ export default function ChatLanding({ projectId }: Readonly<{ projectId?: string
     setHandlers({
       onSubmit: (message: PromptInputMessage) => {
         if (!message.text) return;
-        const id = uuidv4();
+        const id = nextId;
         const currentModel = useModelStore.getState().model;
         const modelId = currentModel?.id;
         setInitialMessage(message.text);
@@ -59,6 +67,7 @@ export default function ChatLanding({ projectId }: Readonly<{ projectId?: string
     setInitialProjectId,
     browseRef,
     projectId,
+    nextId,
   ]);
 
   return (

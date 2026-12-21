@@ -34,7 +34,11 @@ export function AppSidebar({
         <SidebarHeader>
           <div className="flex w-full items-center justify-between gap-2">
             <div className="flex gap-2">
-              <Link href="/chat" className="flex items-center justify-start gap-2">
+              <Link
+                href="/chat"
+                prefetch
+                className="flex items-center justify-start gap-2"
+              >
                 <FyzzLogo width={50} height={24} />
               </Link>
               <div className="flex place-items-end">

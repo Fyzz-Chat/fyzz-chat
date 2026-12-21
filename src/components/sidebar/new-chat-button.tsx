@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 export function NewChatButton() {
   return (
     <Button asChild variant="ghost" className="size-8 touch-manipulation p-5" size="icon">
-      <Link href="/chat">
+      <Link href="/chat" prefetch>
         <SquarePenIcon className="size-5" />
       </Link>
     </Button>
