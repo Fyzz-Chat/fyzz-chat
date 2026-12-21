@@ -484,6 +484,7 @@ export default function ChatMessageList({ id }: Readonly<{ id: string }>) {
   const streamingMessages = useMemo(() => {
     return messages.filter((msg) => !persistedMessageIds.has(msg.id));
   }, [messages, persistedMessageIds]);
+  const hasNoMessages = persistedMessages.length === 0 && streamingMessages.length === 0;
 
   const activeStreamingAssistantId = useMemo(() => {
     if (status !== "streaming" && status !== "submitted") {
@@ -621,7 +622,7 @@ export default function ChatMessageList({ id }: Readonly<{ id: string }>) {
   ]);
 
   return (
-    <div className="flex h-[calc(100svh-132px)] flex-col overflow-auto md:h-[calc(100svh-164px)]">
+    <div className="flex min-h-0 flex-1 flex-col">
       <Conversation>
         <div
           className={cn(
@@ -630,10 +631,16 @@ export default function ChatMessageList({ id }: Readonly<{ id: string }>) {
           )}
         />
         <ConversationContent
-          className="p-0"
+          className="min-h-full p-0"
           scrollClassName={cn(CHAT_SCROLLER_CLASS, "overflow-y-auto")}
         >
-          <ChatLayoutWrapper className="p-4 md:p-8">
+          {/* A chat opens at its latest message, so its placeholder sits at the bottom too. */}
+          <ChatLayoutWrapper
+            className={cn(
+              "p-4 md:p-8",
+              hasNoMessages && showMessagesSkeleton && "mt-auto"
+            )}
+          >
             {persistedMessages.length > 0 && hasMorePersistedMessages ? (
               <div className="mb-4 flex justify-center">
                 <Button
@@ -648,7 +655,7 @@ export default function ChatMessageList({ id }: Readonly<{ id: string }>) {
                 </Button>
               </div>
             ) : null}
-            {persistedMessages.length === 0 && streamingMessages.length === 0
+            {hasNoMessages
               ? showMessagesSkeleton && <ChatMessagesSkeleton />
               : // One array, so a finished message keeps its node when it moves from
                 // the streaming part to the persisted part.

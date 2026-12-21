@@ -261,6 +261,14 @@ table tr:nth-child(2n) {
   overflow-x: auto;
 }
 
+/* 2026-12-21: Streamdown 2.5 inlines content-visibility:auto with a 200px placeholder on
+   code blocks; the chat opens scrolled to the bottom, so every block above resizes on
+   first paint and shifts the view. Render them at their real size instead. */
+[data-streamdown="code-block"] {
+  /* biome-ignore lint/complexity/noImportantStyles: only !important beats an inline style */
+  content-visibility: visible !important;
+}
+
 /* ───────── Landing side-system — namespaced design tokens ─────────
    Custom colors / fonts / animations only. All layout, typography and spacing
    live in Tailwind utilities on the landing components. Namespaced with
