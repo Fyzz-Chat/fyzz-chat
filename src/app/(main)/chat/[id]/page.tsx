@@ -35,8 +35,12 @@ export default async function ChatIdPage({ params }: Props) {
   );
 }
 
+// Next deletes its own RSC headers before the page sees them, so this reads the
+// browser's: a full page load is a "document" fetch. Anything else, a missing header
+// included, is treated as a router request: a server swap there remounts the chat
+// and drops a running stream.
 async function isClientNavigation() {
-  return (await headers()).get("rsc") === "1";
+  return (await headers()).get("sec-fetch-dest") !== "document";
 }
 
 async function ChatWithServerMessages({ id }: Readonly<{ id: string }>) {
