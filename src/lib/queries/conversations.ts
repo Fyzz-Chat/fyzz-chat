@@ -12,6 +12,7 @@ import {
   deleteConversation,
   saveConversationModel,
 } from "@/lib/actions/conversations";
+import { MESSAGES_DEFAULT_LIMIT, MESSAGES_DEFAULT_PAGE } from "@/lib/messages-window";
 import {
   getConversationListInput,
   matchesConversationFilter,
@@ -27,11 +28,6 @@ import type {
   MessagesData,
   PartialConversation,
 } from "@/types/chat";
-
-// Shared by usePrefetchConversation and useMessages so prefetch and the actual
-// fetch land on the same React Query cache key.
-const MESSAGES_DEFAULT_PAGE = 1;
-export const MESSAGES_DEFAULT_LIMIT = 16;
 
 function prependConversationToFirstPage(
   old: ConversationsInfiniteData,

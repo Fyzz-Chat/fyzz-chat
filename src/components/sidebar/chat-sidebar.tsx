@@ -285,6 +285,9 @@ function ConversationLink({ chat }: Readonly<{ chat: PartialConversation }>) {
       <div className="group/chat relative">
         <Link
           href={`/chat/${chat.id}`}
+          // The chat page holds no server data, so its full route is cheap to prefetch;
+          // without this, dynamic routes prefetch nothing and every click waits on the server.
+          prefetch
           onMouseEnter={handleMouseEnter}
           className={cn(
             "flex min-h-16 w-full touch-manipulation select-none flex-col items-start gap-1 rounded-lg p-3.5 text-left text-[15px] transition-colors sm:min-h-0 sm:p-3 sm:text-sm",
