@@ -1,3 +1,20 @@
+## [0.62.1](https://github.com/Fyzz-Chat/fyzz-chat/compare/v0.62.0...v0.62.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **chat:** skip the server message query on client navigations ([2b610b1](https://github.com/Fyzz-Chat/fyzz-chat/commit/2b610b16ec183016b9ef04934b558c700ca7a8a9))
+* **chat:** treat any non-document request as a client navigation ([caf9216](https://github.com/Fyzz-Chat/fyzz-chat/commit/caf92169e7f4c97783c395e3bf4aba3d6b9f02da))
+
+
+### Performance Improvements
+
+* **chat:** keep the chat layout still while it loads and grows ([370ebfa](https://github.com/Fyzz-Chat/fyzz-chat/commit/370ebfa6c74477d6669bc1732d84b364af2eec5d))
+* **chat:** open a new chat and send its first message without a server wait ([e9bd781](https://github.com/Fyzz-Chat/fyzz-chat/commit/e9bd7812d3ac3536335dbf34c8308906101b65d1))
+* **chat:** open, stream and finish messages without waiting or jumping ([fea8958](https://github.com/Fyzz-Chat/fyzz-chat/commit/fea8958f40a6413d7ea5780e7711ed143cc00407))
+* **chat:** render a chat's messages in the first HTML and prefetch sidebar chats ([500ce5e](https://github.com/Fyzz-Chat/fyzz-chat/commit/500ce5e5e79f306ec44c2942e82bb3f0274d2ae3))
+* **chat:** stop loading landing fonts, sign-in forms and a session call on chat pages ([d3d9fae](https://github.com/Fyzz-Chat/fyzz-chat/commit/d3d9faec8805cc7b88447871858d43739ef9f6b0))
+
 # [0.62.0](https://github.com/Fyzz-Chat/fyzz-chat/compare/v0.61.0...v0.62.0) (2026-12-21)
 
 
