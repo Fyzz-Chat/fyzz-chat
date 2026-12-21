@@ -42,7 +42,6 @@ import {
 import { ChatLayoutWrapper } from "@/components/chat/chat-layout-wrapper";
 import ChatSettingsMenu from "@/components/chat/chat-settings-menu";
 import { SkillSlashMenu } from "@/components/chat/skill-slash-menu";
-import { useSession } from "@/lib/auth-client";
 import { AuthContext } from "@/lib/contexts/auth-context";
 import { useChatInput, useChatInputStatus } from "@/lib/contexts/chat-input-context";
 import { isModelGated } from "@/lib/model-gating";
@@ -74,11 +73,10 @@ function removeLinkedInputFromUrl() {
 }
 
 export default function ChatInput() {
-  const { handlersRef } = useChatInput();
+  const { handlersRef, isLoggedIn } = useChatInput();
   const { status, areFilesUploading, deepResearch, hasPendingResearch } =
     useChatInputStatus();
   const modelSelectorLocked = deepResearch || hasPendingResearch;
-  const { data: session } = useSession();
   const { setDialogOpen } = useContext(AuthContext);
   const providers = useModelStore((state) => state.providers);
   const model = useModelStore((state) => state.model);
@@ -122,7 +120,7 @@ export default function ChatInput() {
 
   const handleSubmit = useCallback(
     (message: PromptInputMessage) => {
-      if (!session) {
+      if (!isLoggedIn) {
         setDialogOpen(true);
         return;
       }
@@ -130,7 +128,7 @@ export default function ChatInput() {
       localStorage.removeItem(INPUT_STORAGE_KEY);
       return handlersRef.current.onSubmit(message);
     },
-    [handlersRef, session, setDialogOpen]
+    [handlersRef, isLoggedIn, setDialogOpen]
   );
 
   const handleStop = useCallback(() => {

@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { type ReactNode, Suspense } from "react";
-import AuthPopup from "@/components/auth/auth-popup";
+import AuthPopup from "@/components/auth/auth-popup-lazy";
 import { ChatLayoutProvider } from "@/components/chat/chat-layout-provider";
 import ModelStoreInitializer from "@/components/chat/model-store-initializer";
 import {
@@ -38,7 +38,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
 
   return (
     <InitialMessageProvider>
-      <ChatInputProvider>
+      <ChatInputProvider isLoggedIn={isLoggedIn}>
         <EnterHandler />
         <EscapeHandler />
         <HomeHandler />
